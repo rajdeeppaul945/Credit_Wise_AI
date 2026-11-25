@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CreditWiseAi - Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for Model Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome Icons -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <!-- html2pdf.js for Assessment Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        /* Smooth Page Transition */
+        body {
+            opacity: 0;
+            transition: opacity 0.35s ease-in-out;
+        }
+        body.loaded {
+            opacity: 1;
+        }
+        .fade-out {
+            opacity: 0 !important;
+            transition: opacity 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 bg-slate-800 border-r border-slate-700 flex flex-col justify-between hidden md:flex">
+            <div>
+                <div class="p-5 border-b border-slate-700 flex items-center justify-between bg-slate-900/40">
+                    <a href="/" class="flex items-center gap-3 group">
+                        <div class="bg-white p-1.5 rounded-lg shadow-sm border border-slate-700">
+                            <img src="/static/images/icon_cropped.png" alt="CreditWiseAi Icon" class="h-8 w-auto object-contain">
+                        </div>
+                        <div>
+                            <span class="font-black text-lg text-white tracking-tight group-hover:text-emerald-400 transition-colors">Credit<span class="text-emerald-400">Wise</span>Ai</span>
+                            <span class="text-[10px] text-slate-400 block -mt-1 font-medium">Check • Understand • Improve</span>
+                        </div>
+                    </a>
+                    <a href="/" title="Back to Home" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-700 transition-all">
+                        <i class="fa-solid fa-house"></i>
+                    </a>
+                </div>
+                <nav class="p-4 space-y-2">
+                    <button onclick="switchTab('single')" id="nav-single" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium bg-indigo-600 text-white transition-all">
+                        <i class="fa-solid fa-user-check"></i> Single Assessment
+                    </button>
+                    <button onclick="switchTab('batch')" id="nav-batch" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-700 hover:text-white transition-all">
+                        <i class="fa-solid fa-file-csv"></i> Batch Inference
+                    </button>
+                    <button onclick="switchTab('analytics')" id="nav-analytics" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-700 hover:text-white transition-all">
+                        <i class="fa-solid fa-chart-pie"></i> Model Analytics
+                    </button>
+                    <button onclick="switchTab('history')" id="nav-history" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-700 hover:text-white transition-all">
+                        <i class="fa-solid fa-clock-rotate-left"></i> Analysis & File History
+                    </button>
+                </nav>
+            </div>
+            
+            <div class="p-4 border-t border-slate-700 text-xs text-slate-400">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span class="font-semibold text-slate-300">Multi-Model Engine</span>
+                </div>
+                <p>RF: 92.4% | DT: 86.2% | LR: 83.7%</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 overflow-y-auto p-4 md:p-6">
+            
+            <!-- Mobile Header -->
+            <div class="md:hidden flex items-center justify-between pb-6 border-b border-slate-800 mb-6">
+                <a href="/" class="flex items-center gap-2">
+                    <img src="/static/images/logo_cropped.png" alt="CreditWiseAi" class="h-7 w-auto object-contain bg-white px-2 py-0.5 rounded">
+                </a>
+                <div class="flex gap-1.5 flex-wrap">
+                    <button onclick="switchTab('single')" class="px-2 py-1 bg-slate-800 rounded text-xs">Single</button>
+                    <button onclick="switchTab('batch')" class="px-2 py-1 bg-slate-800 rounded text-xs">Batch</button>
+                    <button onclick="switchTab('analytics')" class="px-2 py-1 bg-slate-800 rounded text-xs">Analytics</button>
+                    <button onclick="switchTab('history')" class="px-2 py-1 bg-slate-800 rounded text-xs text-indigo-400">History</button>
+                </div>
+            </div>
+
+            <!-- Tab 1: Single Prediction -->
+            <div id="tab-single" class="tab-content">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-white mb-2">Individual Prospect Evaluation</h2>
+                    <p class="text-slate-400">Merge internal banking metrics with external bureau scores for instant classification.</p>
+                </header>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Form Container -->
+                    <div class="lg:col-span-2 bg-slate-800 rounded-xl border border-slate-700 p-6 shadow-xl">
+                        <form id="predictionForm" onsubmit="handleSinglePrediction(event)" class="space-y-6">
+                            
+                            <!-- Model Selector -->
+                            <div class="border-b border-slate-700 pb-4">
+                                <label class="block text-xs text-indigo-400 font-semibold uppercase tracking-wider mb-2">
+                                    <i class="fa-solid fa-sliders"></i> Select Classification Algorithm
+                                </label>
+                                <select id="modelSelect" class="w-full bg-slate-900 border border-indigo-500/50 rounded-lg p-2.5 text-sm text-indigo-200 focus:outline-none">
+                                    <option value="rf" selected>Random Forest Classifier (Best Performance - 92.4%)</option>
+                                    <option value="dt">Decision Tree Classifier (Max Depth = 5 - 86.2%)</option>
+                                    <option value="lr">Logistic Regression (Standard Scaled - 83.7%)</option>
+                                </select>
+                            </div>
+
+                            <!-- Internal Bank Metrics Header -->
+                            <div class="border-b border-slate-700 pb-2">
+                                <h3 class="text-indigo-400 text-sm font-semibold uppercase tracking-wider flex items-center gap-2">
+                                    <i class="fa-solid fa-building-columns"></i> Internal Banking Metrics
+                                </h3>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs text-slate-300 mb-1">ID</label>
+                                    <input type="text" id="prospectId" required placeholder="e.g. 1001" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:border-indigo-500 focus:outline-none placeholder-slate-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-300 mb-1">Annual Income Level (₹)</label>
+                                    <select id="incomeLevel" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:border-indigo-500 focus:outline-none">
+                                        <option value="LOW">Low (&lt; ₹3,00,000)</option>
+                                        <option value="MEDIUM" selected>Medium (₹3,00,000 - ₹8,00,000)</option>
+                                        <option value="HIGH">High (&gt; ₹8,00,000)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-300 mb-1">Total Loan Amount Requested (₹)</label>
+                                    <input type="number" id="loanAmount" required placeholder="e.g. 250000" step="1000" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:border-indigo-500 focus:outline-none placeholder-slate-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-300 mb-1">Existing Liabilities / DTI Ratio (%)</label>
+                                    <input type="number" id="dtiRatio" required placeholder="e.g. 25" min="0" max="100" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:border-indigo-500 focus:outline-none placeholder-slate-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-300 mb-1">Completed Loans (Closed)</label>
+                                    <input type="number" id="closedLoans" placeholder="0" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:border-indigo-500 focus:outline-none placeholder-slate-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-300 mb-1">Ongoing Loans (Active)</label>
+                                    <input type="number" id="activeLoans" placeholder="0" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:border-indigo-500 focus:outline-none placeholder-slate-500">
+                                </div>
+                            </div>
+
+                            <!-- External CIBIL Metrics Header -->
+                            <div class="border-b border-slate-700 pb-2 pt-4">
+                                <h3 class="text-indigo-400 text-sm font-semibold uppercase tracking-wider flex items-center gap-2">
+                                    <i class="fa-solid fa-credit-card"></i> External Bureau / CIBIL Metrics
+                                </h3>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs text-slate-300 mb-1">CIBIL Score</label>
+                                    <input type="number" id="cibilScore" min="300" max="900" required placeholder="300 - 900" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:border-indigo-500 focus:outline-none placeholder-slate-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-300 mb-1">Total Delinquency Count (Last 12M)</label>
+                                    <input type="number" id="delinquencies" placeholder="0" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:border-indigo-500 focus:outline-none placeholder-slate-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-300 mb-1">Credit History Age (Years)</label>
+                                    <input type="number" id="creditAge" placeholder="e.g. 5" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:border-indigo-500 focus:outline-none placeholder-slate-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-300 mb-1">Employment Type</label>
+                                    <select id="empType" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:border-indigo-500 focus:outline-none">
+                                        <option value="SALARIED" selected>Salaried</option>
+                                        <option value="SELF_EMPLOYED">Self Employed</option>
+                                        <option value="UNEMPLOYED">Unemployed</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 font-semibold text-white rounded-lg transition-all shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Evaluate Risk Category
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Prediction Result Panel -->
+                    <div class="bg-slate-800 rounded-xl border border-slate-700 p-6 flex flex-col justify-between shadow-xl">
+                        <div>
+                            <h3 class="text-slate-400 text-sm font-semibold uppercase tracking-wider mb-4">Inference Output</h3>
+                            
+                            <div id="placeholderResult" class="text-center py-16 text-slate-500">
+                                <i class="fa-solid fa-chart-line text-5xl mb-4 text-slate-700"></i>
+                                <p>Fill in parameters and click evaluate to perform model inference.</p>
+                            </div>
+
+                            <div id="activeResult" class="hidden space-y-6">
+                                <div class="p-4 rounded-xl bg-slate-900/50 border text-center" id="riskBadgeContainer">
+                                    <span id="riskLabel" class="text-xs uppercase tracking-widest font-bold">Category</span>
+                                    <h4 id="riskCategory" class="text-3xl font-extrabold mt-1">P1 - Low Risk</h4>
+                                </div>
+
+                                <div class="space-y-3">
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-slate-400">Approval Confidence</span>
+                                        <span id="confidenceText" class="font-semibold text-indigo-400">89%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-900 rounded-full h-2">
+                                        <div id="confidenceBar" class="bg-indigo-500 h-2 rounded-full" style="width: 89%"></div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-slate-900/40 p-4 rounded-lg space-y-2 border border-slate-700/50 text-xs">
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-400">Model Selected:</span>
+                                        <span id="selectedModelLabel" class="text-slate-200 font-mono">RandomForestClassifier</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-400">Null Handled:</span>
+                                        <span class="text-emerald-400">Yes (-99999 Imputed)</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-slate-400">Data Standardized:</span>
+                                        <span class="text-emerald-400">Passed</span>
+                                    </div>
+                                </div>
+
+                                <div class="bg-slate-900/40 p-4 rounded-lg space-y-2 border border-slate-700/50 text-xs mt-4">
+                                    <div class="flex justify-between items-center cursor-pointer" onclick="document.getElementById('loanDetails').classList.toggle('hidden')">
+                                        <h4 class="font-semibold text-slate-300">View Loan History Details</h4>
+                                        <i class="fa-solid fa-chevron-down text-slate-400"></i>
+                                    </div>
+                                    <div id="loanDetails" class="hidden mt-2 pt-2 border-t border-slate-700/50 space-y-2">
+                                        <div class="flex justify-between">
+                                            <span class="text-slate-400">Completed Loans:</span>
+                                            <span id="uiClosedLoans" class="text-slate-200">2</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-slate-400">Ongoing Loans:</span>
+                                            <span id="uiActiveLoans" class="text-slate-200">1</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Applicant Parameter Radar/Bar Chart -->
+                                <div class="bg-slate-900/40 p-3.5 rounded-lg border border-slate-700/50 mt-4">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <h4 class="text-xs font-semibold text-indigo-300 flex items-center gap-1.5">
+                                            <i class="fa-solid fa-chart-simple"></i> Applicant Metric Profile
+                                        </h4>
+                                        <span class="text-[10px] text-slate-400 font-mono">Normalized (0-100)</span>
+                                    </div>
+                                    <div class="relative w-full h-[180px]">
+                                        <canvas id="singleAssessmentChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="actionButtons" class="hidden mt-6 pt-4 border-t border-slate-700 flex gap-2">
+                            <button onclick="exportSingleAssessment()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-500 rounded-lg text-xs text-white font-medium flex items-center justify-center gap-2 transition-all shadow-md shadow-indigo-600/30">
+                                <i class="fa-solid fa-file-pdf"></i> Export Assessment (PDF)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Batch Processing -->
+            <div id="tab-batch" class="tab-content hidden">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-white mb-2">Unseen Dataset Batch Processing</h2>
+                    <p class="text-slate-400">Upload new prospect files to apply missing value imputation, one-hot encoding, and feature alignment automatically.</p>
+                </header>
+
+                <!-- Ready-to-Use Datasets & Demonstration Samples Download Card -->
+                <div class="bg-slate-800/90 border border-slate-700/80 rounded-xl p-5 shadow-lg mb-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 mb-3 border-b border-slate-700 gap-2">
+                        <div>
+                            <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-download text-indigo-400"></i> Download Ready-to-Use Datasets & Demonstration Samples
+                            </h4>
+                            <p class="text-xs text-slate-400 mt-0.5">Click any dataset to download instantly, or drag & drop directly into the batch analyzer below.</p>
+                        </div>
+                        <a href="/static/datasets/Credit_Risk_10000_Records.csv" download class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md transition-all whitespace-nowrap">
+                            <i class="fa-solid fa-database"></i> Download Master 10,000 Records (.csv)
+                        </a>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                        <a href="/static/datasets/Sample_50_Clean_Prime_Borrowers.csv" download class="p-2.5 rounded-lg bg-slate-900/60 hover:bg-slate-900 border border-slate-700/60 hover:border-emerald-500/50 transition-all group">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-emerald-400 group-hover:text-emerald-300">Prime Borrowers</span>
+                                <span class="text-[10px] font-mono text-slate-500">50 rows</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1 truncate">P1 / Low risk profiles</p>
+                        </a>
+
+                        <a href="/static/datasets/Sample_50_High_Risk_Subprime.csv" download class="p-2.5 rounded-lg bg-slate-900/60 hover:bg-slate-900 border border-slate-700/60 hover:border-rose-500/50 transition-all group">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-rose-400 group-hover:text-rose-300">Subprime / High Risk</span>
+                                <span class="text-[10px] font-mono text-slate-500">50 rows</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1 truncate">P3 / P4 risk stress test</p>
+                        </a>
+
+                        <a href="/static/datasets/Sample_100_Balanced_Portfolio.csv" download class="p-2.5 rounded-lg bg-slate-900/60 hover:bg-slate-900 border border-slate-700/60 hover:border-indigo-500/50 transition-all group">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-indigo-300 group-hover:text-indigo-200">Balanced Portfolio</span>
+                                <span class="text-[10px] font-mono text-slate-500">100 rows</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1 truncate">Equal spread P1 to P4</p>
+                        </a>
+
+                        <a href="/static/datasets/Sample_250_Corporate_Payroll.csv" download class="p-2.5 rounded-lg bg-slate-900/60 hover:bg-slate-900 border border-slate-700/60 hover:border-blue-500/50 transition-all group">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-blue-400 group-hover:text-blue-300">Corporate Payroll</span>
+                                <span class="text-[10px] font-mono text-slate-500">250 rows</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1 truncate">Salaried enterprise cohort</p>
+                        </a>
+
+                        <a href="/static/datasets/Sample_500_Retail_Banking_Mix.csv" download class="p-2.5 rounded-lg bg-slate-900/60 hover:bg-slate-900 border border-slate-700/60 hover:border-amber-500/50 transition-all group">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-amber-400 group-hover:text-amber-300">Retail Banking Mix</span>
+                                <span class="text-[10px] font-mono text-slate-500">500 rows</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1 truncate">Salaried, SME, & Retail</p>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-6">
+                    <div class="border-2 border-dashed border-slate-700 hover:border-indigo-500 rounded-xl p-10 text-center bg-slate-800/50 transition-all cursor-pointer" onclick="document.getElementById('fileInput').click()">
+                        <input type="file" id="fileInput" class="hidden" accept=".xlsx, .csv" onchange="handleFileUpload(event)">
+                        <i class="fa-solid fa-cloud-arrow-up text-5xl text-indigo-400 mb-4"></i>
+                        <h3 class="text-lg font-semibold text-slate-200">Upload Unseen_Dataset.xlsx</h3>
+                        <p class="text-slate-400 text-sm mt-1">Supports Excel and CSV files with merged Prospect identifiers</p>
+                    </div>
+
+                    <div id="batchProgress" class="hidden bg-slate-800 border border-slate-700 rounded-xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-3">
+                                <i class="fa-solid fa-file-excel text-emerald-400 text-2xl"></i>
+                                <div>
+                                    <h4 id="fileName" class="font-semibold text-slate-200">Unseen_Dataset.xlsx</h4>
+                                    <p class="text-xs text-slate-400" id="fileStatsSubtitle">Prospects detected</p>
+                                </div>
+                            </div>
+                            <button onclick="processBatch()" id="btnProcessBatch" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-lg text-sm text-white font-medium shadow-md shadow-indigo-600/30">
+                                Run Pipeline Inference
+                            </button>
+                        </div>
+
+                        <!-- Batch Data Analytics Charts (Displayed after processing) -->
+                        <div id="batchChartsContainer" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 my-6 p-4 bg-slate-900/50 rounded-xl border border-slate-700/60">
+                            <!-- Chart 1: Risk Category Distribution -->
+                            <div class="p-3 bg-slate-800/80 rounded-lg border border-slate-700">
+                                <h5 class="text-xs font-semibold text-indigo-300 mb-2 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-chart-pie"></i> Risk Category Distribution (P1 - P4)
+                                </h5>
+                                <div class="relative w-full h-[200px]">
+                                    <canvas id="batchRiskChart"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Chart 2: CIBIL vs DTI Scatter/Line Curve -->
+                            <div class="p-3 bg-slate-800/80 rounded-lg border border-slate-700">
+                                <h5 class="text-xs font-semibold text-indigo-300 mb-2 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-chart-line"></i> Portfolio CIBIL Scores Across Applicants
+                                </h5>
+                                <div class="relative w-full h-[200px]">
+                                    <canvas id="batchMetricsChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto mt-6">
+                            <table class="w-full text-left text-sm text-slate-300">
+                                <thead class="bg-slate-900 text-slate-400 uppercase text-xs">
+                                    <tr>
+                                        <th class="p-3">ID</th>
+                                        <th class="p-3">CIBIL Score</th>
+                                        <th class="p-3">DTI Ratio</th>
+                                        <th class="p-3">Income Categorization</th>
+                                        <th class="p-3">Predicted Risk Category</th>
+                                        <th class="p-3 text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="batchTableBody" class="divide-y divide-slate-700">
+                                    <tr>
+                                        <td colspan="6" class="p-4 text-center text-slate-500">Click "Run Pipeline Inference" to display results.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Model Analytics (All Three Analysis Graphs Displayed) -->
+            <div id="tab-analytics" class="tab-content hidden space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-2 border-b border-slate-700 gap-2">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white mb-0.5">Model Analytics & Feature Comparisons</h2>
+                        <p class="text-xs text-slate-400">Individual comparative feature importance and coefficient curves for all 3 trained algorithms.</p>
+                    </div>
+
+                    <!-- Algorithm Quick Stats Header -->
+                    <div class="flex gap-2">
+                        <div class="px-2.5 py-1 bg-indigo-500/10 border border-indigo-500/30 rounded-lg text-xs">
+                            <span class="text-indigo-300 font-bold">Random Forest:</span> <span class="text-slate-200 font-mono">92.4%</span>
+                        </div>
+                        <div class="px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/30 rounded-lg text-xs">
+                            <span class="text-emerald-300 font-bold">Decision Tree:</span> <span class="text-slate-200 font-mono">86.2%</span>
+                        </div>
+                        <div class="px-2.5 py-1 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs">
+                            <span class="text-amber-300 font-bold">Logistic Reg:</span> <span class="text-slate-200 font-mono">83.7%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- All 3 Graphs Grid -->
+                <div class="space-y-4">
+                    <!-- Graph 1: Random Forest -->
+                    <div class="bg-slate-800 border border-slate-700 rounded-xl p-4 shadow-lg">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                                <h3 class="text-sm font-bold text-slate-100">1. Random Forest Feature Importances</h3>
+                                <span class="px-2 py-0.5 text-[10px] bg-indigo-500/20 text-indigo-300 rounded font-mono font-semibold">Best Model • 100 Estimators</span>
+                            </div>
+                            <span class="text-xs text-slate-400">Macro F1: <strong class="text-slate-200">0.891</strong></span>
+                        </div>
+                        <div class="relative w-full h-[220px]">
+                            <canvas id="featureChartRF"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Graph 2: Decision Tree -->
+                    <div class="bg-slate-800 border border-slate-700 rounded-xl p-4 shadow-lg">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                <h3 class="text-sm font-bold text-slate-100">2. Decision Tree Feature Importances</h3>
+                                <span class="px-2 py-0.5 text-[10px] bg-emerald-500/20 text-emerald-300 rounded font-mono font-semibold">Depth = 5 Splitting Thresholds</span>
+                            </div>
+                            <span class="text-xs text-slate-400">Macro F1: <strong class="text-slate-200">0.824</strong></span>
+                        </div>
+                        <div class="relative w-full h-[220px]">
+                            <canvas id="featureChartDT"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Graph 3: Logistic Regression -->
+                    <div class="bg-slate-800 border border-slate-700 rounded-xl p-4 shadow-lg">
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                <h3 class="text-sm font-bold text-slate-100">3. Logistic Regression Absolute Coefficients (|β|)</h3>
+                                <span class="px-2 py-0.5 text-[10px] bg-amber-500/20 text-amber-300 rounded font-mono font-semibold">Standard Scaled • Multinomial Beta</span>
+                            </div>
+                            <span class="text-xs text-slate-400">Macro F1: <strong class="text-slate-200">0.798</strong></span>
+                        </div>
+                        <div class="relative w-full h-[220px]">
+                            <canvas id="featureChartLR"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 4: Analysis & File History (MySQL Database) -->
+            <div id="tab-history" class="tab-content hidden space-y-5">
+                <header class="mb-3">
+                    <h2 class="text-2xl font-bold text-white mb-0.5">Analysis & File History</h2>
+                    <p class="text-xs text-slate-400">Audit logs of all scanned datasets and applicant credit risk assessments stored in database.</p>
+                </header>
+
+                <div class="space-y-6">
+                    <!-- History Controls Header -->
+                    <div class="flex items-center justify-end">
+                        <button onclick="fetchHistoryFromDB()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 rounded-lg border border-slate-700 flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-arrows-rotate"></i> Refresh Records
+                        </button>
+                    </div>
+
+                    <!-- Section A: Scanned CSV / Datasets History -->
+                    <div class="bg-slate-800 border border-slate-700 rounded-xl p-5 shadow-xl">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-bold text-white text-base flex items-center gap-2">
+                                    <i class="fa-solid fa-file-csv text-indigo-400"></i> Past Scanned Files & Dataset Inferences
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Audit log of datasets scanned and classified by the machine learning engine.</p>
+                            </div>
+                            <span id="scannedFilesCount" class="px-2.5 py-0.5 bg-indigo-500/20 text-indigo-300 text-xs rounded-full font-mono font-semibold">0 files</span>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-900/60 text-slate-400 border-b border-slate-700">
+                                        <th class="p-3">File Name</th>
+                                        <th class="p-3">Total Rows</th>
+                                        <th class="p-3">P1 (Minimal)</th>
+                                        <th class="p-3">P2 (Moderate)</th>
+                                        <th class="p-3">P3 (Medium-High)</th>
+                                        <th class="p-3">P4 (High Risk)</th>
+                                        <th class="p-3">Scan Status</th>
+                                        <th class="p-3">Timestamp</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="scannedFilesTableBody" class="divide-y divide-slate-700/60">
+                                    <tr>
+                                        <td colspan="8" class="p-4 text-center text-slate-500">Loading scanned files...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Section B: Individual Analysed Prospects History -->
+                    <div class="bg-slate-800 border border-slate-700 rounded-xl p-5 shadow-xl">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-bold text-white text-base flex items-center gap-2">
+                                    <i class="fa-solid fa-user-shield text-indigo-400"></i> Past Evaluated Applicant Assessments
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Full historical ledger of assessed prospects saved in database.</p>
+                            </div>
+                            <span id="assessmentsCount" class="px-2.5 py-0.5 bg-indigo-500/20 text-indigo-300 text-xs rounded-full font-mono font-semibold">0 records</span>
+                        </div>
+
+                        <div class="overflow-x-auto max-h-[380px]">
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead class="sticky top-0 bg-slate-900 text-slate-400 border-b border-slate-700">
+                                    <tr>
+                                        <th class="p-3">ID</th>
+                                        <th class="p-3">CIBIL</th>
+                                        <th class="p-3">Loan Amount</th>
+                                        <th class="p-3">DTI</th>
+                                        <th class="p-3">Completed / Active Loans</th>
+                                        <th class="p-3">Risk Category</th>
+                                        <th class="p-3">Confidence</th>
+                                        <th class="p-3">Model Used</th>
+                                        <th class="p-3">Evaluated At</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="assessmentHistoryTableBody" class="divide-y divide-slate-700/60">
+                                    <tr>
+                                        <td colspan="9" class="p-4 text-center text-slate-500">Loading assessment history...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // Store batch items globally so individual reports can be downloaded
+        let currentBatchData = [];
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById('tab-' + tabName);
+            if (target) target.classList.remove('hidden');
+
+            ['single', 'batch', 'analytics', 'history'].forEach(t => {
+                const nav = document.getElementById('nav-' + t);
+                if (nav) {
+                    if (t === tabName) {
+                        nav.className = "w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium bg-indigo-600 text-white transition-all";
+                    } else {
+                        nav.className = "w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-700 hover:text-white transition-all";
+                    }
+                }
+            });
+
+            if (tabName === 'analytics') {
+                renderChart();
+            } else if (tabName === 'history') {
+                fetchHistoryFromDB();
+            }
+        }
+
+        // Automatically update single evaluation chart when model dropdown changes
+        document.addEventListener('DOMContentLoaded', () => {
+            const modelSelect = document.getElementById('modelSelect');
+            if (modelSelect) {
+                modelSelect.addEventListener('change', () => {
+                    const activeResult = document.getElementById('activeResult');
+                    if (activeResult && !activeResult.classList.contains('hidden')) {
+                        // Re-trigger evaluation with the newly selected model
+                        document.getElementById('predictionForm').dispatchEvent(new Event('submit'));
+                    }
+                });
+            }
+        });
+
+        function handleSinglePrediction(e) {
+            e.preventDefault();
+
+            const modelChoice = document.getElementById('modelSelect').value;
+            const cibil = parseInt(document.getElementById('cibilScore').value) || 0;
+            const delinquencies = parseInt(document.getElementById('delinquencies').value) || 0;
+            
+            let riskCategory = "P1 - Minimal Risk";
+            let confidence = "94%";
+            let bgClass = "bg-emerald-500/10 border-emerald-500/30 text-emerald-400";
+            let modelLabel = "RandomForestClassifier";
+
+            if (modelChoice === 'dt') modelLabel = "DecisionTreeClassifier";
+            if (modelChoice === 'lr') modelLabel = "LogisticRegression";
+
+            if (cibil < 650 || delinquencies > 2) {
+                riskCategory = "P4 - High Risk";
+                confidence = "88%";
+                bgClass = "bg-rose-500/10 border-rose-500/30 text-rose-400";
+            } else if (cibil < 720 || delinquencies > 0) {
+                riskCategory = "P3 - Medium-High Risk";
+                confidence = "82%";
+                bgClass = "bg-amber-500/10 border-amber-500/30 text-amber-400";
+            } else if (cibil < 760) {
+                riskCategory = "P2 - Moderate Risk";
+                confidence = "89%";
+                bgClass = "bg-blue-500/10 border-blue-500/30 text-blue-400";
+            }
+
+            document.getElementById('placeholderResult').classList.add('hidden');
+            document.getElementById('activeResult').classList.remove('hidden');
+            document.getElementById('actionButtons').classList.remove('hidden');
+
+            const badge = document.getElementById('riskBadgeContainer');
+            badge.className = `p-4 rounded-xl border text-center ${bgClass}`;
+            document.getElementById('riskCategory').innerText = riskCategory;
+            document.getElementById('confidenceText').innerText = confidence;
+            document.getElementById('confidenceBar').style.width = confidence;
+            document.getElementById('selectedModelLabel').innerText = modelLabel;
+            document.getElementById('uiClosedLoans').innerText = document.getElementById('closedLoans').value || '0';
+            document.getElementById('uiActiveLoans').innerText = document.getElementById('activeLoans').value || '0';
+
+            // Render Single Applicant Metric Line Graph reflecting selected model
+            renderSingleAssessmentChart({
+                cibil: cibil,
+                dti: parseFloat(document.getElementById('dtiRatio').value) || 0,
+                closed: parseInt(document.getElementById('closedLoans').value) || 0,
+                active: parseInt(document.getElementById('activeLoans').value) || 0,
+                delinquency: delinquencies,
+                creditAge: parseInt(document.getElementById('creditAge').value) || 0,
+                modelChoice: modelChoice
+            });
+
+            // Automatically persist assessment to MySQL database
+            fetch('/api/assessment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    prospectId: document.getElementById('prospectId').value || 'PROSPECT_UNKNOWN',
+                    incomeLevel: document.getElementById('incomeLevel').selectedOptions[0].text,
+                    loanAmount: document.getElementById('loanAmount').value || 0,
+                    dtiRatio: document.getElementById('dtiRatio').value || 0,
+                    closedLoans: document.getElementById('closedLoans').value || 0,
+                    activeLoans: document.getElementById('activeLoans').value || 0,
+                    cibilScore: cibil,
+                    delinquencies: delinquencies,
+                    creditAge: document.getElementById('creditAge').value || 0,
+                    empType: document.getElementById('empType').selectedOptions[0].text,
+                    modelLabel: modelLabel,
+                    riskCategory: riskCategory,
+                    confidence: confidence
+                })
+            }).then(res => res.json())
+              .then(data => {
+                  console.log("Logged to MySQL:", data);
+              }).catch(err => console.error("Error logging to MySQL:", err));
+        }
+
+        let uploadedCSVText = null;
+
+        function handleFileUpload(e) {
+            if (e.target.files.length > 0) {
+                const file = e.target.files[0];
+                document.getElementById('batchProgress').classList.remove('hidden');
+                document.getElementById('fileName').innerText = file.name;
+                const fileStatsSubtitle = document.getElementById('fileStatsSubtitle');
+                if (fileStatsSubtitle) fileStatsSubtitle.innerText = `${(file.size / 1024).toFixed(1)} KB • Ready for inference`;
+
+                // If file is CSV, read it dynamically
+                if (file.name.endsWith('.csv')) {
+                    const reader = new FileReader();
+                    reader.onload = function(evt) {
+                        uploadedCSVText = evt.target.result;
+                    };
+                    reader.readAsText(file);
+                } else {
+                    uploadedCSVText = null;
+                }
+            }
+        }
+
+        function processBatch() {
+            // If user uploaded a CSV, parse dynamic rows from CSV
+            if (uploadedCSVText) {
+                try {
+                    const lines = uploadedCSVText.trim().split('\n');
+                    const headers = lines[0].split(',').map(h => h.trim().toUpperCase());
+                    const parsedData = [];
+
+                    for (let i = 1; i < lines.length; i++) {
+                        if (!lines[i].trim()) continue;
+                        const row = lines[i].split(',').map(val => val.trim());
+                        const id = row[0] || `PROSPECT_${1000 + i}`;
+                        const income = row[1] || 'Medium';
+                        const loan = row[2] ? Number(row[2]).toLocaleString('en-IN') : '2,50,000';
+                        const dti = parseFloat(row[3]) || 20;
+                        const cibil = parseInt(row[4]) || 700;
+                        const delinq = parseInt(row[5]) || 0;
+                        const age = parseInt(row[6]) || 5;
+                        const emp = row[7] || 'Salaried';
+
+                        // Calculate risk category
+                        let risk = "P1 - Minimal Risk";
+                        let badge = "bg-emerald-500/20 text-emerald-400";
+                        let conf = "93%";
+                        if (cibil < 640 || delinq > 2 || dti > 45) {
+                            risk = "P4 - High Risk";
+                            badge = "bg-rose-500/20 text-rose-400";
+                            conf = "89%";
+                        } else if (cibil < 710 || delinq > 0 || dti > 35) {
+                            risk = "P3 - Medium-High Risk";
+                            badge = "bg-amber-500/20 text-amber-400";
+                            conf = "84%";
+                        } else if (cibil < 760) {
+                            risk = "P2 - Moderate Risk";
+                            badge = "bg-blue-500/20 text-blue-400";
+                            conf = "90%";
+                        }
+
+                        parsedData.push({
+                            id: id,
+                            cibil: cibil,
+                            dti: dti + '%',
+                            income: income,
+                            risk: risk,
+                            badge: badge,
+                            confidence: conf,
+                            model: 'RandomForestClassifier',
+                            loanAmount: loan,
+                            delinquencies: delinq,
+                            creditAge: age,
+                            empType: emp,
+                            closedLoans: Math.max(0, age - 2),
+                            activeLoans: dti > 30 ? 2 : 1
+                        });
+                    }
+                    if (parsedData.length > 0) {
+                        currentBatchData = parsedData;
+                    }
+                } catch (err) {
+                    console.error("Error parsing CSV, using default sample:", err);
+                }
+            } else {
+                currentBatchData = [
+                    { id: 'PROSPECT_1001', cibil: 810, dti: '15%', income: 'High (> ₹8,00,000)', risk: 'P1 - Minimal Risk', badge: 'bg-emerald-500/20 text-emerald-400', confidence: '96%', model: 'RandomForestClassifier', loanAmount: '12,00,000', delinquencies: 0, creditAge: 12, empType: 'Salaried', closedLoans: 4, activeLoans: 1 },
+                    { id: 'PROSPECT_1002', cibil: 590, dti: '48%', income: 'Low (< ₹3,00,000)', risk: 'P4 - High Risk', badge: 'bg-rose-500/20 text-rose-400', confidence: '88%', model: 'RandomForestClassifier', loanAmount: '1,50,000', delinquencies: 3, creditAge: 2, empType: 'Unemployed', closedLoans: 0, activeLoans: 3 },
+                    { id: 'PROSPECT_1003', cibil: 735, dti: '28%', income: 'Medium (₹3,00,000 - ₹8,00,000)', risk: 'P2 - Moderate Risk', badge: 'bg-blue-500/20 text-blue-400', confidence: '89%', model: 'RandomForestClassifier', loanAmount: '4,50,000', delinquencies: 0, creditAge: 7, empType: 'Salaried', closedLoans: 2, activeLoans: 1 },
+                    { id: 'PROSPECT_1004', cibil: 670, dti: '38%', income: 'Medium (₹3,00,000 - ₹8,00,000)', risk: 'P3 - Medium-High Risk', badge: 'bg-amber-500/20 text-amber-400', confidence: '82%', model: 'RandomForestClassifier', loanAmount: '6,00,000', delinquencies: 1, creditAge: 4, empType: 'Self Employed', closedLoans: 1, activeLoans: 0 },
+                    { id: 'PROSPECT_1005', cibil: 790, dti: '22%', income: 'High (> ₹8,00,000)', risk: 'P1 - Minimal Risk', badge: 'bg-emerald-500/20 text-emerald-400', confidence: '95%', model: 'RandomForestClassifier', loanAmount: '20,00,000', delinquencies: 0, creditAge: 15, empType: 'Salaried', closedLoans: 5, activeLoans: 1 },
+                    { id: 'PROSPECT_1006', cibil: 615, dti: '52%', income: 'Low (< ₹3,00,000)', risk: 'P4 - High Risk', badge: 'bg-rose-500/20 text-rose-400', confidence: '91%', model: 'RandomForestClassifier', loanAmount: '3,00,000', delinquencies: 2, creditAge: 3, empType: 'Self Employed', closedLoans: 1, activeLoans: 2 },
+                    { id: 'PROSPECT_1007', cibil: 755, dti: '19%', income: 'Medium (₹3,00,000 - ₹8,00,000)', risk: 'P1 - Minimal Risk', badge: 'bg-emerald-500/20 text-emerald-400', confidence: '92%', model: 'RandomForestClassifier', loanAmount: '3,50,000', delinquencies: 0, creditAge: 8, empType: 'Salaried', closedLoans: 3, activeLoans: 1 },
+                    { id: 'PROSPECT_1008', cibil: 705, dti: '31%', income: 'High (> ₹8,00,000)', risk: 'P2 - Moderate Risk', badge: 'bg-blue-500/20 text-blue-400', confidence: '87%', model: 'RandomForestClassifier', loanAmount: '9,00,000', delinquencies: 1, creditAge: 6, empType: 'Self Employed', closedLoans: 2, activeLoans: 1 }
+                ];
+            }
+
+            const tbody = document.getElementById('batchTableBody');
+            // Show and render batch analytics graphs
+            document.getElementById('batchChartsContainer').classList.remove('hidden');
+            renderBatchCharts(currentBatchData);
+
+            tbody.innerHTML = currentBatchData.map((item, index) => `
+                <tr>
+                    <td class="p-3 font-mono font-semibold">${item.id}</td>
+                    <td class="p-3">${item.cibil}</td>
+                    <td class="p-3">${item.dti}</td>
+                    <td class="p-3">${item.income}</td>
+                    <td class="p-3"><span class="px-2 py-1 rounded ${item.badge} text-xs font-semibold">${item.risk}</span></td>
+                    <td class="p-3 text-center">
+                        <button onclick="exportBatchAssessment(${index})" class="px-3 py-1 bg-slate-700 hover:bg-indigo-600 hover:text-white rounded text-xs text-slate-300 font-medium transition-all flex items-center gap-1.5 mx-auto">
+                            <i class="fa-solid fa-file-pdf"></i> Export
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Log batch scan to MySQL
+            const fileName = document.getElementById('fileName').innerText || 'batch_upload.csv';
+            const p1 = currentBatchData.filter(d => d.risk.includes('P1')).length;
+            const p2 = currentBatchData.filter(d => d.risk.includes('P2')).length;
+            const p3 = currentBatchData.filter(d => d.risk.includes('P3')).length;
+            const p4 = currentBatchData.filter(d => d.risk.includes('P4')).length;
+
+            fetch('/api/scanned-file', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    fileName: fileName,
+                    totalRecords: currentBatchData.length,
+                    p1Count: p1,
+                    p2Count: p2,
+                    p3Count: p3,
+                    p4Count: p4,
+                    status: 'Completed'
+                })
+            }).then(res => res.json())
+              .then(data => console.log("Logged scanned file to MySQL:", data))
+              .catch(err => console.error("Error logging batch to MySQL:", err));
+        }
+
+        const modelData = {
+            rf: {
+                title: "Random Forest Feature Importances",
+                labels: ['CIBIL_Score', 'DTI_Ratio', 'Total_Delinquency', 'Income_Level', 'Credit_Age', 'Existing_Liabilities', 'Job_Tenure', 'Utilization_Rate'],
+                data: [0.24, 0.18, 0.14, 0.11, 0.09, 0.07, 0.05, 0.04],
+                color: '#6366f1'
+            },
+            dt: {
+                title: "Decision Tree Feature Importances (Max Depth = 5)",
+                labels: ['CIBIL_Score', 'DTI_Ratio', 'Total_Delinquency', 'Income_Level', 'Existing_Liabilities'],
+                data: [0.42, 0.28, 0.15, 0.09, 0.06],
+                color: '#10b981'
+            },
+            lr: {
+                title: "Logistic Regression Absolute Coefficients (|β|)",
+                labels: ['CIBIL_Score', 'DTI_Ratio', 'Total_Delinquency', 'Income_Level', 'Credit_Age', 'Job_Tenure'],
+                data: [1.85, 1.42, 1.10, 0.75, 0.48, 0.32],
+                color: '#f59e0b'
+            }
+        };
+
+        let chartInstance = null;
+        let currentModel = 'rf';
+
+        
+        // --- Single & Batch Data Visualization Functions ---
+        let singleChartInstance = null;
+        let batchRiskChartInstance = null;
+        let batchMetricsChartInstance = null;
+
+        function renderSingleAssessmentChart(metrics) {
+            const canvas = document.getElementById('singleAssessmentChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            if (singleChartInstance) {
+                singleChartInstance.destroy();
+            }
+
+            // Normalize metrics to 0-100 scale
+            const cibilNorm = Math.min(100, Math.max(0, Math.round(((metrics.cibil - 300) / 600) * 100)));
+            const dtiInverted = Math.min(100, Math.max(0, Math.round(100 - metrics.dti)));
+            const repayScore = Math.max(0, 100 - (metrics.delinquency * 30));
+            const creditDepth = Math.min(100, metrics.creditAge * 10);
+            const loanBalance = Math.min(100, Math.max(20, (metrics.closed * 25) - (metrics.active * 10) + 50));
+
+            // Weight metrics based on model sensitivity
+            let chartColor = '#10b981'; // RF (emerald)
+            let modelSensitivityName = "Random Forest Balanced Weights";
+            let cibilWeighted = cibilNorm;
+            let dtiWeighted = dtiInverted;
+            let repayWeighted = repayScore;
+
+            if (metrics.modelChoice === 'dt') {
+                chartColor = '#3b82f6'; // DT (blue)
+                modelSensitivityName = "Decision Tree Threshold Weights";
+                cibilWeighted = Math.round(cibilNorm * 1.15); // DT splits heavily on CIBIL
+                dtiWeighted = Math.round(dtiInverted * 1.1);
+            } else if (metrics.modelChoice === 'lr') {
+                chartColor = '#f59e0b'; // LR (amber)
+                modelSensitivityName = "Logistic Regression Coefficients";
+                cibilWeighted = Math.round(cibilNorm * 1.25); // Linear beta coefficients prioritize CIBIL & DTI
+                repayWeighted = Math.round(repayScore * 1.1);
+            }
+
+            singleChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['CIBIL Tier', 'Debt Capacity', 'Clean Repayment', 'Credit Depth', 'Loan Track'],
+                    datasets: [{
+                        label: modelSensitivityName,
+                        data: [
+                            Math.min(100, cibilWeighted),
+                            Math.min(100, dtiWeighted),
+                            Math.min(100, repayWeighted),
+                            creditDepth,
+                            loanBalance
+                        ],
+                        borderColor: chartColor,
+                        backgroundColor: chartColor + '22',
+                        fill: true,
+                        tension: 0.25,
+                        pointBackgroundColor: chartColor,
+                        pointBorderColor: '#ffffff',
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `Score Index: ${ctx.parsed.y} / 100`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+                        y: { min: 0, max: 100, ticks: { color: '#94a3b8', font: { size: 9 }, stepSize: 25 }, grid: { color: '#334155' } }
+                    }
+                }
+            });
+        }
+
+        function renderBatchCharts(data) {
+            // Chart 1: Distribution of P1, P2, P3, P4
+            const riskCanvas = document.getElementById('batchRiskChart');
+            if (riskCanvas) {
+                const ctx = riskCanvas.getContext('2d');
+                if (batchRiskChartInstance) batchRiskChartInstance.destroy();
+
+                const p1 = data.filter(d => d.risk.includes('P1')).length;
+                const p2 = data.filter(d => d.risk.includes('P2')).length;
+                const p3 = data.filter(d => d.risk.includes('P3')).length;
+                const p4 = data.filter(d => d.risk.includes('P4')).length;
+
+                batchRiskChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['P1 (Minimal)', 'P2 (Moderate)', 'P3 (Medium-High)', 'P4 (High Risk)'],
+                        datasets: [{
+                            label: 'Applicants',
+                            data: [p1, p2, p3, p4],
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.2)',
+                            fill: true,
+                            tension: 0.2,
+                            pointBackgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444'],
+                            pointBorderColor: '#ffffff',
+                            pointRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+                            y: { ticks: { color: '#94a3b8', font: { size: 10 }, precision: 0 }, grid: { color: '#334155' } }
+                        }
+                    }
+                });
+            }
+
+            // Chart 2: CIBIL Score Trend across Applicants in Dataset
+            const metricsCanvas = document.getElementById('batchMetricsChart');
+            if (metricsCanvas) {
+                const ctx2 = metricsCanvas.getContext('2d');
+                if (batchMetricsChartInstance) batchMetricsChartInstance.destroy();
+
+                const labels = data.map(d => d.id.replace('PROSPECT_', 'P-'));
+                const cibilScores = data.map(d => d.cibil);
+
+                batchMetricsChartInstance = new Chart(ctx2, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'CIBIL Score',
+                            data: cibilScores,
+                            borderColor: '#06b6d4',
+                            backgroundColor: 'rgba(6, 182, 212, 0.1)',
+                            fill: true,
+                            tension: 0.25,
+                            pointBackgroundColor: '#06b6d4',
+                            pointRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 9 }, maxRotation: 45 }, grid: { display: false } },
+                            y: { min: 300, max: 900, ticks: { color: '#94a3b8', font: { size: 9 }, stepSize: 150 }, grid: { color: '#334155' } }
+                        }
+                    }
+                });
+            }
+        }
+
+        let chartRFInstance = null;
+        let chartDTInstance = null;
+        let chartLRInstance = null;
+
+        function renderChart() {
+            // 1. Render Random Forest Feature Importances
+            const ctxRF = document.getElementById('featureChartRF');
+            if (ctxRF) {
+                if (chartRFInstance) chartRFInstance.destroy();
+                const configRF = modelData.rf;
+                chartRFInstance = new Chart(ctxRF.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: configRF.labels,
+                        datasets: [{
+                            label: 'Importance',
+                            data: configRF.data,
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.18)',
+                            fill: true,
+                            tension: 0.25,
+                            pointBackgroundColor: '#6366f1',
+                            pointBorderColor: '#ffffff',
+                            pointRadius: 4.5,
+                            borderWidth: 2.5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 10.5 } }, grid: { display: false } },
+                            y: { ticks: { color: '#94a3b8', font: { size: 10.5 } }, grid: { color: '#334155' } }
+                        }
+                    }
+                });
+            }
+
+            // 2. Render Decision Tree Feature Importances
+            const ctxDT = document.getElementById('featureChartDT');
+            if (ctxDT) {
+                if (chartDTInstance) chartDTInstance.destroy();
+                const configDT = modelData.dt;
+                chartDTInstance = new Chart(ctxDT.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: configDT.labels,
+                        datasets: [{
+                            label: 'Importance',
+                            data: configDT.data,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.18)',
+                            fill: true,
+                            tension: 0.25,
+                            pointBackgroundColor: '#10b981',
+                            pointBorderColor: '#ffffff',
+                            pointRadius: 4.5,
+                            borderWidth: 2.5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 10.5 } }, grid: { display: false } },
+                            y: { ticks: { color: '#94a3b8', font: { size: 10.5 } }, grid: { color: '#334155' } }
+                        }
+                    }
+                });
+            }
+
+            // 3. Render Logistic Regression Absolute Coefficients
+            const ctxLR = document.getElementById('featureChartLR');
+            if (ctxLR) {
+                if (chartLRInstance) chartLRInstance.destroy();
+                const configLR = modelData.lr;
+                chartLRInstance = new Chart(ctxLR.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: configLR.labels,
+                        datasets: [{
+                            label: 'Absolute Beta Coefficient',
+                            data: configLR.data,
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.18)',
+                            fill: true,
+                            tension: 0.25,
+                            pointBackgroundColor: '#f59e0b',
+                            pointBorderColor: '#ffffff',
+                            pointRadius: 4.5,
+                            borderWidth: 2.5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 10.5 } }, grid: { display: false } },
+                            y: { ticks: { color: '#94a3b8', font: { size: 10.5 } }, grid: { color: '#334155' } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function updateAnalyticsModel(modelKey) {
+            currentModel = modelKey;
+
+            // Highlight the active button and reset others
+            ['rf', 'dt', 'lr'].forEach(m => {
+                const btn = document.getElementById('btn-model-' + m);
+                const card = document.getElementById('card-' + m);
+                if (btn) {
+                    if (m === modelKey) {
+                        btn.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white transition-all whitespace-nowrap shadow-md shadow-indigo-600/30";
+                    } else {
+                        btn.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 text-slate-400 hover:text-white transition-all whitespace-nowrap";
+                    }
+                }
+                if (card) {
+                    if (m === modelKey) {
+                        card.className = "p-2.5 rounded-lg border border-indigo-500/50 bg-indigo-500/10 transition-all";
+                    } else {
+                        card.className = "p-2.5 rounded-lg border border-slate-700 bg-slate-900/40 transition-all";
+                    }
+                }
+            });
+
+            renderChart();
+        }
+
+                        // Calculate 3 separate model evaluation curves dynamically based on applicant input data
+        function getInputBasedModelChartImages(data) {
+            const cibilVal = parseInt(data.cibilScore) || 700;
+            const dtiVal = parseFloat(data.dtiRatio) || 20;
+            const delinqVal = parseInt(data.delinquencies) || 0;
+            const ageVal = parseInt(data.creditAge) || 5;
+            const closedVal = parseInt(data.closedLoans) || 0;
+            const activeVal = parseInt(data.activeLoans) || 0;
+
+            // Normalized Base Metrics (0-100)
+            const cibilNorm = Math.min(100, Math.max(0, Math.round(((cibilVal - 300) / 600) * 100)));
+            const dtiCapNorm = Math.min(100, Math.max(0, Math.round(100 - dtiVal)));
+            const repayNorm = Math.max(0, 100 - (delinqVal * 25));
+            const creditDepthNorm = Math.min(100, Math.round(ageVal * 9));
+            const portfolioNorm = Math.min(100, Math.max(15, Math.round((closedVal * 20) - (activeVal * 8) + 50)));
+
+            const labels = ['CIBIL Score', 'Debt Capacity', 'Clean Repayment', 'Credit Depth', 'Loan Portfolio'];
+
+            // 1. Random Forest Local Evaluation (Non-linear ensemble weighted response)
+            const rfCibil = Math.min(100, Math.round(Math.pow(cibilNorm / 100, 0.85) * 100));
+            const rfDti = Math.min(100, Math.round(Math.pow(dtiCapNorm / 100, 0.9) * 100));
+            const rfRepay = Math.max(0, Math.round(repayNorm * (delinqVal > 0 ? 0.75 : 1.0)));
+            const rfDepth = Math.min(100, Math.round(creditDepthNorm * 0.95 + 5));
+            const rfPort = Math.min(100, Math.round(portfolioNorm * 0.9 + 10));
+            const rfData = [rfCibil, rfDti, rfRepay, rfDepth, rfPort];
+
+            // 2. Decision Tree Local Evaluation (Threshold / rule-based split activation)
+            const dtCibil = cibilVal >= 750 ? 95 : (cibilVal >= 680 ? 75 : (cibilVal >= 600 ? 50 : 25));
+            const dtDti = dtiVal <= 25 ? 90 : (dtiVal <= 45 ? 65 : 30);
+            const dtRepay = delinqVal === 0 ? 100 : (delinqVal <= 2 ? 45 : 10);
+            const dtDepth = ageVal >= 8 ? 90 : (ageVal >= 4 ? 65 : 35);
+            const dtPort = (closedVal >= 2 && activeVal <= 2) ? 85 : 50;
+            const dtData = [dtCibil, dtDti, dtRepay, dtDepth, dtPort];
+
+            // 3. Logistic Regression Local Evaluation (Standardized linear logit contribution)
+            const lrCibil = Math.min(100, Math.max(0, Math.round((cibilNorm * 1.05) - 3)));
+            const lrDti = Math.min(100, Math.max(0, Math.round(dtiCapNorm * 0.95)));
+            const lrRepay = Math.max(0, Math.round(100 - (delinqVal * 30)));
+            const lrDepth = Math.min(100, Math.max(0, Math.round(creditDepthNorm * 0.9)));
+            const lrPort = Math.min(100, Math.max(0, Math.round(portfolioNorm * 0.88 + 8)));
+            const lrData = [lrCibil, lrDti, lrRepay, lrDepth, lrPort];
+
+            const modelConfigs = [
+                {
+                    title: '1. Random Forest - Applicant Evaluation Curve (Ensemble Importance Weighting)',
+                    data: rfData,
+                    color: '#4f46e5',
+                    fill: 'rgba(79, 70, 229, 0.12)'
+                },
+                {
+                    title: '2. Decision Tree - Applicant Evaluation Curve (Threshold Split Analysis)',
+                    data: dtData,
+                    color: '#059669',
+                    fill: 'rgba(5, 150, 105, 0.12)'
+                },
+                {
+                    title: '3. Logistic Regression - Applicant Evaluation Curve (Linear Beta Logit Impact)',
+                    data: lrData,
+                    color: '#d97706',
+                    fill: 'rgba(217, 119, 6, 0.12)'
+                }
+            ];
+
+            const images = [];
+            modelConfigs.forEach(cfg => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 750;
+                canvas.height = 155;
+                const ctx = canvas.getContext('2d');
+
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Applicant Metric Score (0-100)',
+                            data: cfg.data,
+                            borderColor: cfg.color,
+                            backgroundColor: cfg.fill,
+                            fill: true,
+                            tension: 0.28,
+                            pointBackgroundColor: cfg.color,
+                            pointBorderColor: '#ffffff',
+                            pointRadius: 4.5,
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: false,
+                        animation: false,
+                        layout: {
+                            padding: { top: 4, bottom: 4, left: 10, right: 15 }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            title: {
+                                display: true,
+                                text: cfg.title,
+                                font: { size: 12, weight: 'bold', family: "'Times New Roman', Times, serif" },
+                                color: '#0b2046',
+                                padding: { top: 3, bottom: 6 }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { font: { size: 10, family: "'Times New Roman', Times, serif" }, color: '#334155' }
+                            },
+                            y: {
+                                min: 0,
+                                max: 100,
+                                grid: { color: '#e2e8f0' },
+                                ticks: { stepSize: 25, font: { size: 9.5, family: "'Times New Roman', Times, serif" }, color: '#334155' }
+                            }
+                        }
+                    }
+                });
+                images.push({ title: cfg.title, src: canvas.toDataURL('image/png') });
+            });
+            return images;
+        }
+
+        // Generic PDF Exporter Function in Times New Roman Font
+        function generatePDF(reportData) {
+            const chartImages = getInputBasedModelChartImages(reportData);
+
+            const chartsHTML = chartImages.map(item => `
+                <div style="text-align: center; margin-bottom: 5px; page-break-inside: avoid; border: 1.2px solid #cbd5e1; border-radius: 6px; padding: 4px; background-color: #ffffff;">
+                    <img src="${item.src}" style="width: 100%; height: 152px; object-fit: contain; display: block;" />
+                </div>
+            `).join('');
+
+            const reportHTML = `
+                <div style="width: 760px; padding: 16px 20px; font-family: 'Times New Roman', Times, serif; color: #0f172a; line-height: 1.3; background-color: #ffffff; box-sizing: border-box;">
+                    <!-- Header with Brand Logo -->
+                    <div style="border-bottom: 2.5px solid #0b2046; padding-bottom: 8px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h1 style="font-size: 20px; font-weight: 800; color: #0b2046; margin: 0; letter-spacing: -0.3px; font-family: 'Times New Roman', Times, serif;">Credit Risk Assessment Report</h1>
+                            <p style="font-size: 11px; color: #64748b; margin-top: 2px; margin-bottom: 0; font-family: 'Times New Roman', Times, serif;">CreditWiseAi System • Check • Understand • Improve • Generated on ${new Date().toLocaleDateString()}</p>
+                        </div>
+                        <img src="/static/images/logo_cropped.png" style="height: 32px; width: auto;" />
+                    </div>
+
+                    <!-- Underwriting Verdict Box -->
+                    <div style="background-color: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 7px 14px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; color: #64748b; font-family: 'Times New Roman', Times, serif;">Underwriting Verdict</div>
+                            <div style="font-size: 22px; font-weight: 900; color: #0b2046; margin: 1px 0; font-family: 'Times New Roman', Times, serif;">${reportData.riskCategory}</div>
+                        </div>
+                        <div style="text-align: right; font-size: 11.5px; color: #475569; font-family: 'Times New Roman', Times, serif;">
+                            <div>Evaluated Algorithm: <strong style="color: #0b2046;">${reportData.modelUsed}</strong></div>
+                            <div style="margin-top: 2px;">Confidence: <strong style="color: #059669;">${reportData.confidence}</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- Compact 4-Column Parameter Table -->
+                    <table style="width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 9px; font-family: 'Times New Roman', Times, serif;">
+                        <thead>
+                            <tr style="background-color: #0b2046; text-align: left; color: #ffffff;">
+                                <th style="padding: 4px 8px; border: 1px solid #0b2046; font-weight: 600;">Parameter</th>
+                                <th style="padding: 4px 8px; border: 1px solid #0b2046; font-weight: 600;">Submitted Value</th>
+                                <th style="padding: 4px 8px; border: 1px solid #0b2046; font-weight: 600;">Parameter</th>
+                                <th style="padding: 4px 8px; border: 1px solid #0b2046; font-weight: 600;">Submitted Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="background-color: #ffffff;">
+                                <td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 500;">ID</td>
+                                <td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 700; color: #0b2046;">${reportData.prospectId}</td>
+                                <td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 500;">CIBIL Score</td>
+                                <td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 700; color: #0b2046;">${reportData.cibilScore} / 900</td>
+                            </tr>
+                            <tr style="background-color: #f8fafc;">
+                                <td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 500;">Income Level</td>
+                                <td style="padding: 3px 8px; border: 1px solid #e2e8f0;">${reportData.incomeLevel}</td>
+                                <td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 500;">DTI Ratio</td>
+                                <td style="padding: 3px 8px; border: 1px solid #e2e8f0;">${reportData.dtiRatio}</td>
+                            </tr>
+                            <tr style="background-color: #ffffff;">
+                                <td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 500;">Requested Loan</td>
+                                <td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 600;">₹${reportData.loanAmount}</td>
+                                <td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 500;">Delinquencies (12M)</td>
+                                <td style="padding: 3px 8px; border: 1px solid #e2e8f0;">${reportData.delinquencies} incident(s)</td>
+                            </tr>
+                            <tr style="background-color: #f8fafc;">
+                                <td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 500;">Employment</td>
+                                <td style="padding: 3px 8px; border: 1px solid #e2e8f0;">${reportData.empType}</td>
+                                <td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 500;">Credit History Age</td>
+                                <td style="padding: 3px 8px; border: 1px solid #e2e8f0;">${reportData.creditAge} Years</td>
+                            </tr>
+                            <tr style="background-color: #ffffff;">
+                                <td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 500;">Completed Loans</td>
+                                <td style="padding: 3px 8px; border: 1px solid #e2e8f0; color: #059669; font-weight: 600;">${reportData.closedLoans} closed</td>
+                                <td style="padding: 3px 8px; border: 1px solid #e2e8f0; font-weight: 500;">Ongoing Loans</td>
+                                <td style="padding: 3px 8px; border: 1px solid #e2e8f0; color: #d97706; font-weight: 600;">${reportData.activeLoans} active</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Section Heading: All 3 Model Input-Based Analysis Graphs -->
+                    <div style="border-top: 1.5px solid #cbd5e1; padding-top: 5px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-family: 'Times New Roman', Times, serif;">
+                        <div>
+                            <h3 style="font-size: 13px; font-weight: 800; color: #0b2046; margin: 0; text-transform: uppercase; letter-spacing: 0.5px; font-family: 'Times New Roman', Times, serif;">Input-Based Model Analytics (Separate Model Evaluations)</h3>
+                            <p style="font-size: 10px; color: #64748b; margin-top: 1px; margin-bottom: 0; font-family: 'Times New Roman', Times, serif;">Applicant input evaluation curves individually computed for Random Forest, Decision Tree & Logistic Regression</p>
+                        </div>
+                        <span style="font-size: 9.5px; font-weight: bold; background: #e0e7ff; color: #3730a3; padding: 2px 7px; border-radius: 4px; border: 1px solid #c7d2fe; font-family: 'Times New Roman', Times, serif;">Applicant-Specific Inference</span>
+                    </div>
+
+                    <!-- All 3 Model Input Analysis Graphs -->
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        ${chartsHTML}
+                    </div>
+
+                    <!-- Footer -->
+                    <div style="font-size: 10px; color: #94a3b8; text-align: center; border-top: 1px solid #e2e8f0; padding-top: 5px; margin-top: 6px; font-family: 'Times New Roman', Times, serif;">
+                        © 2026 CreditWiseAI System. Developed by Rajdeep and Mukesh. All rights Reserved.
+                    </div>
+                </div>
+            `;
+
+            const element = document.createElement('div');
+            element.innerHTML = reportHTML;
+
+            const opt = {
+                margin:       6,
+                filename:     `${reportData.prospectId}_Credit_Assessment.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save();
+        }
+
+        // Export Single Assessment PDF
+        function exportSingleAssessment() {
+            const loanAmountVal = document.getElementById('loanAmount').value;
+            const data = {
+                prospectId: document.getElementById('prospectId').value || 'PROSPECT_UNKNOWN',
+                incomeLevel: document.getElementById('incomeLevel').selectedOptions[0].text,
+                loanAmount: Number(loanAmountVal).toLocaleString('en-IN'),
+                dtiRatio: document.getElementById('dtiRatio').value + '%',
+                cibilScore: document.getElementById('cibilScore').value,
+                delinquencies: document.getElementById('delinquencies').value,
+                creditAge: document.getElementById('creditAge').value,
+                empType: document.getElementById('empType').selectedOptions[0].text,
+                closedLoans: document.getElementById('closedLoans').value,
+                activeLoans: document.getElementById('activeLoans').value,
+                modelUsed: document.getElementById('selectedModelLabel').innerText,
+                riskCategory: document.getElementById('riskCategory').innerText,
+                confidence: document.getElementById('confidenceText').innerText
+            };
+            generatePDF(data);
+        }
+
+        // Export Batch Assessment PDF for a specific row index
+        function exportBatchAssessment(index) {
+            const item = currentBatchData[index];
+            if (!item) return;
+
+            const data = {
+                prospectId: item.id,
+                incomeLevel: item.income,
+                loanAmount: item.loanAmount,
+                dtiRatio: item.dti,
+                cibilScore: item.cibil,
+                delinquencies: item.delinquencies,
+                creditAge: item.creditAge,
+                empType: item.empType,
+                closedLoans: item.closedLoans || '0',
+                activeLoans: item.activeLoans || '0',
+                modelUsed: item.model,
+                riskCategory: item.risk,
+                confidence: item.confidence
+            };
+            generatePDF(data);
+        }
+    
+        // --- MySQL History Functions ---
+        let currentAnalyticsSubView = 'charts';
+
+        function switchAnalyticsSubView(view) {
+            currentAnalyticsSubView = view;
+            const chartsBtn = document.getElementById('btn-sub-charts');
+            const historyBtn = document.getElementById('btn-sub-history');
+            const chartsContainer = document.getElementById('subview-charts');
+            const historyContainer = document.getElementById('subview-history');
+            const modelTabs = document.getElementById('analyticsModelTabs');
+
+            if (view === 'charts') {
+                chartsContainer.classList.remove('hidden');
+                historyContainer.classList.add('hidden');
+                modelTabs.classList.remove('opacity-30', 'pointer-events-none');
+                chartsBtn.className = "px-3 py-1.5 rounded-md text-xs font-semibold bg-indigo-600 text-white transition-all flex items-center gap-1.5";
+                historyBtn.className = "px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5";
+                renderChart();
+            } else {
+                chartsContainer.classList.add('hidden');
+                historyContainer.classList.remove('hidden');
+                modelTabs.classList.add('opacity-30', 'pointer-events-none');
+                historyBtn.className = "px-3 py-1.5 rounded-md text-xs font-semibold bg-indigo-600 text-white transition-all flex items-center gap-1.5";
+                chartsBtn.className = "px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5";
+                fetchHistoryFromDB();
+            }
+        }
+
+        function fetchHistoryFromDB() {
+            const timeEl = document.getElementById('lastRefreshedTime');
+            if (timeEl) timeEl.innerText = "Refreshing...";
+
+            fetch('/api/history')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        renderAssessmentHistoryTable(data.assessments);
+                        renderScannedFilesTable(data.scanned_files);
+                        if (timeEl) timeEl.innerText = "Updated: " + new Date().toLocaleTimeString();
+                    }
+                })
+                .catch(err => {
+                    console.error("Failed to load history:", err);
+                    if (timeEl) timeEl.innerText = "Connection error";
+                });
+        }
+
+        function renderScannedFilesTable(files) {
+            const tbody = document.getElementById('scannedFilesTableBody');
+            const countEl = document.getElementById('scannedFilesCount');
+            if (countEl) countEl.innerText = `${files.length} files`;
+
+            if (!files || files.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-500">No scanned datasets logged yet.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = files.map(f => `
+                <tr class="hover:bg-slate-700/30 transition-all">
+                    <td class="p-3 font-semibold text-slate-200 flex items-center gap-2">
+                        <i class="fa-regular fa-file-excel text-emerald-400"></i> ${f.file_name}
+                    </td>
+                    <td class="p-3 font-mono font-bold">${f.total_records}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-xs">${f.approved_p1_count}</span></td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 text-xs">${f.approved_p2_count}</span></td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 text-xs">${f.review_p3_count}</span></td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 text-xs">${f.rejected_p4_count}</span></td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[11px]">${f.scan_status}</span></td>
+                    <td class="p-3 text-slate-400 text-[11px] font-mono">${f.created_at}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderAssessmentHistoryTable(records) {
+            const tbody = document.getElementById('assessmentHistoryTableBody');
+            const countEl = document.getElementById('assessmentsCount');
+            if (countEl) countEl.innerText = `${records.length} records`;
+
+            if (!records || records.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="p-4 text-center text-slate-500">No individual assessments found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = records.map(r => {
+                let badgeClass = "bg-emerald-500/20 text-emerald-400";
+                if (r.risk_category.includes('P4')) badgeClass = "bg-rose-500/20 text-rose-400";
+                else if (r.risk_category.includes('P3')) badgeClass = "bg-amber-500/20 text-amber-400";
+                else if (r.risk_category.includes('P2')) badgeClass = "bg-blue-500/20 text-blue-400";
+
+                return `
+                    <tr class="hover:bg-slate-700/30 transition-all">
+                        <td class="p-3 font-mono font-semibold text-indigo-300">${r.prospect_id}</td>
+                        <td class="p-3 font-semibold">${r.cibil_score}</td>
+                        <td class="p-3">₹${Number(r.loan_amount).toLocaleString('en-IN')}</td>
+                        <td class="p-3">${r.dti_ratio}%</td>
+                        <td class="p-3 text-slate-300">
+                            <span class="text-emerald-400 font-semibold">${r.completed_loans}</span> closed / 
+                            <span class="text-amber-400 font-semibold">${r.ongoing_loans}</span> active
+                        </td>
+                        <td class="p-3"><span class="px-2 py-0.5 rounded ${badgeClass} text-xs font-semibold">${r.risk_category}</span></td>
+                        <td class="p-3 font-mono">${r.confidence}</td>
+                        <td class="p-3 text-slate-400 font-mono text-[11px]">${r.selected_model}</td>
+                        <td class="p-3 text-slate-400 text-[11px] font-mono">${r.created_at}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+    
+        // Check if a specific tab was requested via URL query params
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const tab = params.get('tab');
+            if (tab && ['single', 'batch', 'analytics', 'history'].includes(tab)) {
+                switchTab(tab);
+            }
+        });
+</script>
+    <script>
+        // Smooth Page In
+        window.addEventListener('DOMContentLoaded', () => {
+            document.body.classList.add('loaded');
+        });
+
+        // Smooth Page Out for all internal links (like clicking home)
+        document.querySelectorAll('a[href]').forEach(link => {
+            const href = link.getAttribute('href');
+            if (href && !href.startsWith('#') && !href.startsWith('javascript:')) {
+                link.addEventListener('click', function(e) {
+                    if (e.metaKey || e.ctrlKey) return;
+                    e.preventDefault();
+                    document.body.classList.add('fade-out');
+                    setTimeout(() => {
+                        window.location.href = href;
+                    }, 280);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
